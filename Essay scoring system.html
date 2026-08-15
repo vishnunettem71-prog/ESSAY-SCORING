@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Essay Scoring & Correction System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a, #1e293b, #334155);
+    color: #f8fafc;
+    padding: 25px;
+}
+
+.container {
+    max-width: 1350px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #cbd5e1;
+    font-size: 16px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.card {
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid #475569;
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+}
+
+.card h2 {
+    margin-bottom: 15px;
+}
+
+textarea {
+    width: 100%;
+    height: 420px;
+    resize: vertical;
+
+    background: #020617;
+    color: white;
+
+    border: 1px solid #64748b;
+    border-radius: 12px;
+
+    padding: 16px;
+
+    font-size: 16px;
+    line-height: 1.7;
+
+    outline: none;
+}
+
+textarea:focus {
+    border-color: #38bdf8;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 11px 17px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+.primary {
+    background: #0ea5e9;
+    color: white;
+}
+
+.success {
+    background: #16a34a;
+    color: white;
+}
+
+.secondary {
+    background: #475569;
+    color: white;
+}
+
+.danger {
+    background: #dc2626;
+    color: white;
+}
+
+.output {
+    height: 420px;
+    overflow-y: auto;
+
+    background: #020617;
+
+    border: 1px solid #475569;
+    border-radius: 12px;
+
+    padding: 18px;
+
+    line-height: 1.8;
+}
+
+.placeholder {
+    text-align: center;
+    color: #64748b;
+    padding-top: 160px;
+}
+
+.corrected {
+    background: rgba(34,197,94,0.15);
+    border-bottom: 2px solid #22c55e;
+    padding: 2px 4px;
+    border-radius: 4px;
+}
+
+.error {
+    background: rgba(239,68,68,0.2);
+    border-bottom: 2px solid #ef4444;
+}
+
+.dashboard {
+    margin-top: 20px;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(6, 1fr);
+
+    gap: 12px;
+}
+
+.stat {
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    font-size: 25px;
+    color: #38bdf8;
+    margin-bottom: 5px;
+}
+
+.score-section {
+    margin-top: 20px;
+}
+
+.score-circle {
+    width: 170px;
+    height: 170px;
+
+    border-radius: 50%;
+
+    border: 12px solid #334155;
+
+    margin: 20px auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-direction: column;
+}
+
+.score-circle strong {
+    font-size: 45px;
+    color: #38bdf8;
+}
+
+.score-circle span {
+    color: #94a3b8;
+}
+
+.progress {
+    height: 14px;
+    background: #334155;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #22c55e;
+    transition: width 0.6s;
+}
+
+.breakdown {
+    margin-top: 20px;
+}
+
+.row {
+    margin-bottom: 15px;
+}
+
+.row-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.feedback {
+    margin-top: 20px;
+}
+
+.feedback-item {
+    background: #1e293b;
+    padding: 14px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border-left: 4px solid #38bdf8;
+}
+
+.issues {
+    margin-top: 20px;
+}
+
+.issue {
+    background: #1e293b;
+    border-left: 4px solid #ef4444;
+    padding: 14px;
+    margin-top: 10px;
+    border-radius: 8px;
+}
+
+.issue strong {
+    color: #f87171;
+}
+
+.suggestion {
+    color: #4ade80;
+    margin-top: 6px;
+}
+
+.highlight {
+    color: #38bdf8;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    color: #94a3b8;
+    margin-top: 25px;
+}
+
+@media(max-width: 1000px) {
+    .dashboard {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media(max-width: 800px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    header h1 {
+        font-size: 28px;
+    }
+}
+</style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+<header>
+
+<h1>🤖 AI Essay Scoring System</h1>
+
+<p>
+Advanced Essay Analysis • Grammar • Vocabulary • Structure • Readability • Correction
+</p>
+
+</header>
+
+
+<div class="grid">
+
+
+<!-- ESSAY INPUT -->
+
+<div class="card">
+
+<h2>📝 Enter Your Essay</h2>
+
+<textarea
+id="essay"
+placeholder="Write or paste your essay here...
+
+Example:
+Artificial intelligence is changing education. It helps students learn faster and provides personalized learning experiences."
+></textarea>
+
+
+<div class="controls">
+
+<button
+class="primary"
+onclick="analyzeEssay()">
+🔍 Analyze Essay
+</button>
+
+<button
+class="secondary"
+onclick="loadExample()">
+📄 Load Example
+</button>
+
+<button
+class="danger"
+onclick="clearEssay()">
+🗑 Clear
+</button>
+
+</div>
+
+</div>
+
+
+<!-- CORRECTED ESSAY -->
+
+<div class="card">
+
+<h2>✨ Corrected Essay</h2>
+
+<div
+id="corrected"
+class="output">
+
+<div class="placeholder">
+Your corrected essay will appear here.
+</div>
+
+</div>
+
+
+<div class="controls">
+
+<button
+class="success"
+onclick="copyCorrected()">
+📋 Copy
+</button>
+
+<button
+class="secondary"
+onclick="downloadReport()">
+⬇ Download Report
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- STATISTICS -->
+
+<div class="card" style="margin-top:20px;">
+
+<h2>📊 Essay Statistics</h2>
+
+<div class="dashboard">
+
+<div class="stat">
+<strong id="words">0</strong>
+Words
+</div>
+
+<div class="stat">
+<strong id="sentences">0</strong>
+Sentences
+</div>
+
+<div class="stat">
+<strong id="paragraphs">0</strong>
+Paragraphs
+</div>
+
+<div class="stat">
+<strong id="errors">0</strong>
+Errors
+</div>
+
+<div class="stat">
+<strong id="unique">0</strong>
+Unique Words
+</div>
+
+<div class="stat">
+<strong id="reading">0</strong>
+Readability
+</div>
+
+</div>
+
+</div>
+
+
+<!-- SCORE -->
+
+<div class="card score-section">
+
+<h2>🏆 Overall Essay Score</h2>
+
+<div class="score-circle">
+
+<strong id="overallScore">0</strong>
+
+<span>/ 100</span>
+
+</div>
+
+
+<div class="progress">
+
+<div
+id="overallProgress"
+class="progress-bar">
+</div>
+
+</div>
+
+
+<div class="breakdown">
+
+<h3 style="margin-bottom:15px;">
+Score Breakdown
+</h3>
+
+
+<!-- GRAMMAR -->
+
+<div class="row">
+
+<div class="row-header">
+
+<span>Grammar</span>
+
+<span id="grammarScore">
+0/30
+</span>
+
+</div>
+
+<div class="progress">
+
+<div
+id="grammarProgress"
+class="progress-bar">
+</div>
+
+</div>
+
+</div>
+
+
+<!-- VOCABULARY -->
+
+<div class="row">
+
+<div class="row-header">
+
+<span>Vocabulary</span>
+
+<span id="vocabularyScore">
+0/20
+</span>
+
+</div>
+
+<div class="progress">
+
+<div
+id="vocabularyProgress"
+class="progress-bar">
+</div>
+
+</div>
+
+</div>
+
+
+<!-- STRUCTURE -->
+
+<div class="row">
+
+<div class="row-header">
+
+<span>Structure</span>
+
+<span id="structureScore">
+0/20
+</span>
+
+</div>
+
+<div class="progress">
+
+<div
+id="structureProgress"
+class="progress-bar">
+</div>
+
+</div>
+
+</div>
+
+
+<!-- CONTENT -->
+
+<div class="row">
+
+<div class="row-header">
+
+<span>Content</span>
+
+<span id="contentScore">
+0/20
+</span>
+
+</div>
+
+<div class="progress">
+
+<div
+id="contentProgress"
+class="progress-bar">
+</div>
+
+</div>
+
+</div>
+
+
+<!-- READABILITY -->
+
+<div class="row">
+
+<div class="row-header">
+
+<span>Readability</span>
+
+<span id="readabilityScore">
+0/10
+</span>
+
+</div>
+
+<div class="progress">
+
+<div
+id="readabilityProgress"
+class="progress-bar">
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- FEEDBACK -->
+
+<div class="card feedback">
+
+<h2>💡 AI Writing Feedback</h2>
+
+<div id="feedbackList">
+
+<p style="color:#64748b;">
+Analyze your essay to receive feedback.
+</p>
+
+</div>
+
+</div>
+
+
+<!-- ISSUES -->
+
+<div class="card issues">
+
+<h2>🔎 Detected Errors & Corrections</h2>
+
+<div id="issueList">
+
+<p style="color:#64748b;">
+No analysis performed yet.
+</p>
+
+</div>
+
+</div>
+
+
+<footer>
+
+AI Essay Scoring System | NLP Project | HTML + CSS + JavaScript
+
+</footer>
+
+</div>
+
+
+
+<script>
+
+/* ==========================================================
+   SPELLING DICTIONARY
+========================================================== */
+
+const spelling = {
+
+"teh":"the",
+"adn":"and",
+"recieve":"receive",
+"recieved":"received",
+"seperate":"separate",
+"definately":"definitely",
+"definate":"definite",
+"occured":"occurred",
+"occuring":"occurring",
+"untill":"until",
+"begining":"beginning",
+"beleive":"believe",
+"adress":"address",
+"acommodate":"accommodate",
+"arguement":"argument",
+"calender":"calendar",
+"comming":"coming",
+"enviroment":"environment",
+"experiance":"experience",
+"finaly":"finally",
+"freind":"friend",
+"goverment":"government",
+"grammer":"grammar",
+"knowlege":"knowledge",
+"langauge":"language",
+"managment":"management",
+"neccessary":"necessary",
+"occassion":"occasion",
+"persue":"pursue",
+"priviledge":"privilege",
+"realy":"really",
+"remeber":"remember",
+"succesful":"successful",
+"sucess":"success",
+"tommorow":"tomorrow",
+"truely":"truly",
+"usefull":"useful",
+"writting":"writing",
+"wich":"which",
+"thier":"their",
+"becouse":"because",
+"becasue":"because",
+"becuase":"because"
+
+};
+
+
+/* ==========================================================
+   WORD TOKENIZER
+========================================================== */
+
+function words(text) {
+
+return text.match(
+/[A-Za-z]+(?:'[A-Za-z]+)?/g
+) || [];
+
+}
+
+
+/* ==========================================================
+   SENTENCE TOKENIZER
+========================================================== */
+
+function sentences(text) {
+
+return text
+.match(
+/[^.!?]+[.!?]+|[^.!?]+$/g
+) || [];
+
+}
+
+
+/* ==========================================================
+   SPELLING CHECK
+========================================================== */
+
+function spellingCheck(text) {
+
+let issues = [];
+
+let list = words(text);
+
+list.forEach(word => {
+
+let lower =
+word.toLowerCase();
+
+if(spelling[lower]) {
+
+issues.push({
+
+type:"Spelling",
+
+wrong:word,
+
+correct:spelling[lower],
+
+message:
+"Possible spelling mistake."
+
+});
+
+}
+
+});
+
+return issues;
+
+}
+
+
+/* ==========================================================
+   GRAMMAR CHECK
+========================================================== */
+
+function grammarCheck(text) {
+
+let issues = [];
+
+let patterns = [
+
+{
+
+regex:/\b(he|she|it)\s+are\b/gi,
+
+correct:
+"$1 is",
+
+message:
+"Singular subject should use 'is'."
+
+},
+
+{
+
+regex:/\b(he|she|it)\s+have\b/gi,
+
+correct:
+"$1 has",
+
+message:
+"Singular subject should use 'has'."
+
+},
+
+{
+
+regex:/\b(they|we|you)\s+is\b/gi,
+
+correct:
+"$1 are",
+
+message:
+"Plural subject should use 'are'."
+
+},
+
+{
+
+regex:/\bI\s+is\b/g,
+
+correct:
+"I am",
+
+message:
+"'I' should be followed by 'am'."
+
+},
+
+{
+
+regex:/\b(he|she|it)\s+don't\b/gi,
+
+correct:
+"$1 doesn't",
+
+message:
+"Use 'doesn't' with he, she or it."
+
+}
+
+];
+
+
+patterns.forEach(pattern => {
+
+let match;
+
+while(
+(match =
+pattern.regex.exec(text)) !== null
+) {
+
+issues.push({
+
+type:"Grammar",
+
+wrong:match[0],
+
+correct:
+match[0].replace(
+pattern.regex,
+pattern.correct
+),
+
+message:
+pattern.message
+
+});
+
+}
+
+});
+
+
+return issues;
+
+}
+
+
+/* ==========================================================
+   ARTICLE CHECK
+========================================================== */
+
+function articleCheck(text) {
+
+let issues = [];
+
+let regex =
+/\b(a)\s+([aeiouAEIOU][A-Za-z]*)\b/g;
+
+let match;
+
+while(
+(match = regex.exec(text)) !== null
+) {
+
+issues.push({
+
+type:"Grammar",
+
+wrong:match[0],
+
+correct:
+"an " + match[2],
+
+message:
+"Use 'an' before a vowel-starting word."
+
+});
+
+}
+
+
+return issues;
+
+}
+
+
+/* ==========================================================
+   REPETITION CHECK
+========================================================== */
+
+function repetitionCheck(text) {
+
+let issues = [];
+
+let regex =
+/\b([A-Za-z]+)\s+\1\b/gi;
+
+let match;
+
+while(
+(match = regex.exec(text)) !== null
+) {
+
+issues.push({
+
+type:"Style",
+
+wrong:match[0],
+
+correct:match[1],
+
+message:
+"Repeated word detected."
+
+});
+
+}
+
+return issues;
+
+}
+
+
+/* ==========================================================
+   CAPITALIZATION CHECK
+========================================================== */
+
+function capitalizationCheck(text) {
+
+let issues = [];
+
+let list =
+sentences(text);
+
+list.forEach(sentence => {
+
+let trimmed =
+sentence.trim();
+
+if(
+trimmed.length &&
+/^[a-z]/.test(trimmed)
+) {
+
+issues.push({
+
+type:"Capitalization",
+
+wrong:
+trimmed.charAt(0),
+
+correct:
+trimmed.charAt(0).toUpperCase(),
+
+message:
+"Sentences should begin with a capital letter."
+
+});
+
+}
+
+});
+
+return issues;
+
+}
+
+
+/* ==========================================================
+   PUNCTUATION CHECK
+========================================================== */
+
+function punctuationCheck(text) {
+
+let issues = [];
+
+
+/* Space before punctuation */
+
+if(
+/\s+[,.!?]/.test(text)
+) {
+
+issues.push({
+
+type:"Punctuation",
+
+wrong:
+"space before punctuation",
+
+correct:
+"Remove the extra space.",
+
+message:
+"Do not place a space before punctuation."
+
+});
+
+}
+
+
+/* Missing space after punctuation */
+
+if(
+/[,.!?][A-Za-z]/.test(text)
+) {
+
+issues.push({
+
+type:"Punctuation",
+
+wrong:
+"missing space",
+
+correct:
+"Add a space.",
+
+message:
+"Add a space after punctuation."
+
+});
+
+}
+
+return issues;
+
+}
+
+
+/* ==========================================================
+   APPLY CORRECTIONS
+========================================================== */
+
+function correctText(text, issues) {
+
+let result = text;
+
+
+/* Spelling */
+
+Object.keys(spelling)
+.forEach(wrong => {
+
+let regex =
+new RegExp(
+"\\b" +
+wrong +
+"\\b",
+"gi"
+);
+
+result =
+result.replace(
+regex,
+spelling[wrong]
+);
+
+});
+
+
+/* Grammar */
+
+result =
+result.replace(
+/\b(he|she|it)\s+are\b/gi,
+"$1 is"
+);
+
+result =
+result.replace(
+/\b(he|she|it)\s+have\b/gi,
+"$1 has"
+);
+
+result =
+result.replace(
+/\b(they|we|you)\s+is\b/gi,
+"$1 are"
+);
+
+result =
+result.replace(
+/\bI\s+is\b/g,
+"I am"
+);
+
+result =
+result.replace(
+/\b(he|she|it)\s+don't\b/gi,
+"$1 doesn't"
+);
+
+
+/* Articles */
+
+result =
+result.replace(
+/\b(a)\s+([aeiouAEIOU][A-Za-z]*)\b/g,
+"an $2"
+);
+
+
+/* Repeated words */
+
+result =
+result.replace(
+/\b([A-Za-z]+)\s+\1\b/gi,
+"$1"
+);
+
+
+/* Punctuation */
+
+result =
+result.replace(
+/\s+([,.!?])/g,
+"$1"
+);
+
+result =
+result.replace(
+/([,.!?])([A-Za-z])/g,
+"$1 $2"
+);
+
+
+/* Capitalization */
+
+result =
+result.replace(
+/(^|[.!?]\s+)([a-z])/g,
+function(match, prefix, letter) {
+
+return prefix +
+letter.toUpperCase();
+
+});
+
+return result;
+
+}
+
+
+/* ==========================================================
+   VOCABULARY ANALYSIS
+========================================================== */
+
+function vocabularyScore(list) {
+
+let unique =
+new Set(
+list.map(
+w => w.toLowerCase()
+)
+).size;
+
+
+if(list.length === 0)
+return 0;
+
+
+let diversity =
+unique / list.length;
+
+
+/*
+   Maximum vocabulary score = 20
+*/
+
+let score =
+Math.round(
+diversity * 20
+);
+
+
+return Math.min(20, score);
+
+}
+
+
+/* ==========================================================
+   CONTENT SCORE
+========================================================== */
+
+function contentScore(text) {
+
+let list =
+words(text);
+
+let score = 0;
+
+
+/* Essay length */
+
+if(list.length >= 100)
+score += 8;
+
+else if(list.length >= 70)
+score += 6;
+
+else if(list.length >= 40)
+score += 4;
+
+else
+score += 2;
+
+
+/* Paragraph structure */
+
+let paragraphs =
+text.split(/\n\s*\n/);
+
+if(paragraphs.length >= 3)
+score += 6;
+
+else if(paragraphs.length >= 2)
+score += 4;
+
+else
+score += 2;
+
+
+/* Topic vocabulary */
+
+if(
+/because|therefore|however|important|example|conclusion|first|finally/i
+.test(text)
+) {
+
+score += 6;
+
+}
+
+return Math.min(20, score);
+
+}
+
+
+/* ==========================================================
+   STRUCTURE SCORE
+========================================================== */
+
+function structureScore(text) {
+
+let list =
+sentences(text);
+
+let score = 0;
+
+
+if(list.length >= 5)
+score += 7;
+
+else if(list.length >= 3)
+score += 5;
+
+else
+score += 2;
+
+
+if(
+/first|second|finally|however|therefore|in conclusion/i
+.test(text)
+) {
+
+score += 5;
+
+}
+
+
+if(
+text.split(/\n\s*\n/).length >= 3
+) {
+
+score += 5;
+
+}
+
+else {
+
+score += 2;
+
+}
+
+
+return Math.min(20, score);
+
+}
+
+
+/* ==========================================================
+   READABILITY
+========================================================== */
+
+function readabilityScore(text) {
+
+let w =
+words(text).length;
+
+let s =
+sentences(text).length;
+
+
+if(!w || !s)
+return 0;
+
+
+let average =
+w / s;
+
+
+/*
+   Ideal average sentence length:
+   around 12–20 words
+*/
+
+let score;
+
+if(
+average >= 10 &&
+average <= 20
+) {
+
+score = 10;
+
+}
+
+else if(
+average >= 8 &&
+average <= 25
+) {
+
+score = 8;
+
+}
+
+else if(
+average >= 5 &&
+average <= 30
+) {
+
+score = 6;
+
+}
+
+else {
+
+score = 4;
+
+}
+
+
+return score;
+
+}
+
+
+/* ==========================================================
+   GRAMMAR SCORE
+========================================================== */
+
+function grammarScore(totalWords, issueCount) {
+
+if(totalWords === 0)
+return 0;
+
+
+let errorRate =
+issueCount / totalWords;
+
+
+let score =
+30 -
+Math.round(
+errorRate * 150
+);
+
+
+return Math.max(
+0,
+Math.min(30, score)
+);
+
+}
+
+
+/* ==========================================================
+   ANALYZE ESSAY
+========================================================== */
+
+function analyzeEssay() {
+
+let text =
+document.getElementById("essay")
+.value.trim();
+
+
+if(!text) {
+
+alert(
+"Please enter an essay first."
+);
+
+return;
+
+}
+
+
+let wordList =
+words(text);
+
+let sentenceList =
+sentences(text);
+
+
+/* Collect issues */
+
+let issues = [];
+
+issues.push(
+...spellingCheck(text)
+);
+
+issues.push(
+...grammarCheck(text)
+);
+
+issues.push(
+...articleCheck(text)
+);
+
+issues.push(
+...repetitionCheck(text)
+);
+
+issues.push(
+...capitalizationCheck(text)
+);
+
+issues.push(
+...punctuationCheck(text)
+);
+
+
+/* Correct essay */
+
+let corrected =
+correctText(
+text,
+issues
+);
+
+
+/* Scores */
+
+let grammar =
+grammarScore(
+wordList.length,
+issues.length
+);
+
+let vocabulary =
+vocabularyScore(
+wordList
+);
+
+let structure =
+structureScore(
+text
+);
+
+let content =
+contentScore(
+text
+);
+
+let readability =
+readabilityScore(
+text
+);
+
+
+let overall =
+grammar +
+vocabulary +
+structure +
+content +
+readability;
+
+
+/* Display statistics */
+
+document.getElementById("words")
+.textContent =
+wordList.length;
+
+
+document.getElementById("sentences")
+.textContent =
+sentenceList.length;
+
+
+document.getElementById("paragraphs")
+.textContent =
+text.split(/\n\s*\n/)
+.filter(p => p.trim())
+.length;
+
+
+document.getElementById("errors")
+.textContent =
+issues.length;
+
+
+document.getElementById("unique")
+.textContent =
+new Set(
+wordList.map(
+w => w.toLowerCase()
+)
+).size;
+
+
+document.getElementById("reading")
+.textContent =
+readability + "/10";
+
+
+/* Overall */
+
+document.getElementById(
+"overallScore"
+).textContent =
+overall;
+
+
+document.getElementById(
+"overallProgress"
+).style.width =
+overall + "%";
+
+
+/* Individual scores */
+
+document.getElementById(
+"grammarScore"
+).textContent =
+grammar + "/30";
+
+
+document.getElementById(
+"vocabularyScore"
+).textContent =
+vocabulary + "/20";
+
+
+document.getElementById(
+"structureScore"
+).textContent =
+structure + "/20";
+
+
+document.getElementById(
+"contentScore"
+).textContent =
+content + "/20";
+
+
+document.getElementById(
+"readabilityScore"
+).textContent =
+readability + "/10";
+
+
+/* Progress */
+
+document.getElementById(
+"grammarProgress"
+).style.width =
+(grammar / 30 * 100) + "%";
+
+
+document.getElementById(
+"vocabularyProgress"
+).style.width =
+(vocabulary / 20 * 100) + "%";
+
+
+document.getElementById(
+"structureProgress"
+).style.width =
+(structure / 20 * 100) + "%";
+
+
+document.getElementById(
+"contentProgress"
+).style.width =
+(content / 20 * 100) + "%";
+
+
+document.getElementById(
+"readabilityProgress"
+).style.width =
+(readability / 10 * 100) + "%";
+
+
+/* Corrected essay */
+
+document.getElementById(
+"corrected"
+).innerHTML =
+"<p>" +
+escapeHTML(corrected)
+.replace(/\n/g,"<br>") +
+"</p>";
+
+
+/* Issues */
+
+displayIssues(issues);
+
+
+/* Feedback */
+
+generateFeedback(
+overall,
+grammar,
+vocabulary,
+structure,
+content,
+readability,
+issues.length,
+wordList.length
+);
+
+}
+
+
+/* ==========================================================
+   DISPLAY ISSUES
+========================================================== */
+
+function displayIssues(issues) {
+
+let container =
+document.getElementById(
+"issueList"
+);
+
+
+if(issues.length === 0) {
+
+container.innerHTML = `
+
+<div class="issue"
+style="border-left-color:#22c55e;">
+
+<strong style="color:#4ade80;">
+✓ No major errors detected
+</strong>
+
+<p style="margin-top:7px;">
+Your essay passed the built-in grammar and writing checks.
+</p>
+
+</div>
+
+`;
+
+return;
+
+}
+
+
+container.innerHTML = "";
+
+
+issues.forEach(
+(issue,index) => {
+
+let div =
+document.createElement("div");
+
+div.className =
+"issue";
+
+
+div.innerHTML = `
+
+<strong>
+${index + 1}. ${escapeHTML(issue.wrong)}
+</strong>
+
+<p style="margin-top:6px;">
+Type: ${escapeHTML(issue.type)}
+</p>
+
+<p style="margin-top:6px;">
+${escapeHTML(issue.message)}
+</p>
+
+<div class="suggestion">
+💡 Correction:
+${escapeHTML(issue.correct)}
+</div>
+
+`;
+
+container.appendChild(div);
+
+});
+
+}
+
+
+/* ==========================================================
+   FEEDBACK
+========================================================== */
+
+function generateFeedback(
+overall,
+grammar,
+vocabulary,
+structure,
+content,
+readability,
+errors,
+wordCount
+) {
+
+let container =
+document.getElementById(
+"feedbackList"
+);
+
+let feedback = [];
+
+
+/* Overall */
+
+if(overall >= 90) {
+
+feedback.push(
+"🏆 Excellent essay. Your writing demonstrates strong overall quality."
+);
+
+}
+
+else if(overall >= 75) {
+
+feedback.push(
+"👍 Good essay. A few improvements can make the writing stronger."
+);
+
+}
+
+else if(overall >= 60) {
+
+feedback.push(
+"📚 Average essay. Focus on grammar, vocabulary and organization."
+);
+
+}
+
+else {
+
+feedback.push(
+"⚠️ Your essay needs improvement in several writing areas."
+);
+
+}
+
+
+/* Grammar */
+
+if(grammar < 24) {
+
+feedback.push(
+"✍️ Improve grammar and subject–verb agreement."
+);
+
+}
+else {
+
+feedback.push(
+"✓ Grammar performance is relatively strong."
+);
+
+}
+
+
+/* Vocabulary */
+
+if(vocabulary < 12) {
+
+feedback.push(
+"📖 Try using a wider range of vocabulary."
+);
+
+}
+else {
+
+feedback.push(
+"✓ Your vocabulary shows reasonable diversity."
+);
+
+}
+
+
+/* Structure */
+
+if(structure < 14) {
+
+feedback.push(
+"🏗️ Improve essay organization using introduction, body paragraphs and conclusion."
+);
+
+}
+else {
+
+feedback.push(
+"✓ Essay structure is reasonably organized."
+);
+
+}
+
+
+/* Content */
+
+if(content < 14) {
+
+feedback.push(
+"💡 Add more examples, explanations and supporting ideas."
+);
+
+}
+
+
+/* Readability */
+
+if(readability < 7) {
+
+feedback.push(
+"📏 Try shorter and clearer sentences for better readability."
+);
+
+}
+else {
+
+feedback.push(
+"✓ Sentence readability is good."
+);
+
+}
+
+
+/* Length */
+
+if(wordCount < 100) {
+
+feedback.push(
+"📝 Consider adding more supporting details to develop the essay."
+);
+
+}
+
+
+container.innerHTML = "";
+
+
+feedback.forEach(
+message => {
+
+let div =
+document.createElement("div");
+
+div.className =
+"feedback-item";
+
+div.textContent =
+message;
+
+container.appendChild(div);
+
+});
+
+}
+
+
+/* ==========================================================
+   COPY
+========================================================== */
+
+function copyCorrected() {
+
+let text =
+document.getElementById(
+"corrected"
+).innerText;
+
+
+if(
+!text ||
+text.includes(
+"Your corrected essay"
+)
+) {
+
+alert(
+"Analyze the essay first."
+);
+
+return;
+
+}
+
+
+navigator.clipboard
+.writeText(text)
+.then(() => {
+
+alert(
+"Corrected essay copied successfully!"
+);
+
+});
+
+}
+
+
+/* ==========================================================
+   DOWNLOAD REPORT
+========================================================== */
+
+function downloadReport() {
+
+let corrected =
+document.getElementById(
+"corrected"
+).innerText;
+
+
+if(
+!corrected ||
+corrected.includes(
+"Your corrected essay"
+)
+) {
+
+alert(
+"Analyze the essay first."
+);
+
+return;
+
+}
+
+
+let report = `
+
+AI ESSAY SCORING SYSTEM
+=======================
+
+OVERALL SCORE:
+${document.getElementById("overallScore").innerText}/100
+
+GRAMMAR:
+${document.getElementById("grammarScore").innerText}
+
+VOCABULARY:
+${document.getElementById("vocabularyScore").innerText}
+
+STRUCTURE:
+${document.getElementById("structureScore").innerText}
+
+CONTENT:
+${document.getElementById("contentScore").innerText}
+
+READABILITY:
+${document.getElementById("readabilityScore").innerText}
+
+
+STATISTICS
+==========
+
+Words:
+${document.getElementById("words").innerText}
+
+Sentences:
+${document.getElementById("sentences").innerText}
+
+Paragraphs:
+${document.getElementById("paragraphs").innerText}
+
+Errors:
+${document.getElementById("errors").innerText}
+
+Unique Words:
+${document.getElementById("unique").innerText}
+
+
+CORRECTED ESSAY
+===============
+
+${corrected}
+
+
+FEEDBACK
+========
+
+${document.getElementById("feedbackList").innerText}
+
+`;
+
+
+let blob =
+new Blob(
+[report],
+{
+type:"text/plain"
+}
+);
+
+
+let url =
+URL.createObjectURL(blob);
+
+
+let link =
+document.createElement("a");
+
+link.href = url;
+
+link.download =
+"Essay_Scoring_Report.txt";
+
+link.click();
+
+
+URL.revokeObjectURL(url);
+
+}
+
+
+/* ==========================================================
+   EXAMPLE ESSAY
+========================================================== */
+
+function loadExample() {
+
+document.getElementById(
+"essay"
+).value =
+
+`artificial intelligence are changing the world of education. Teh technology have become very important for students. AI helps students to learn faster and provides personalized learning experiences.
+
+However, many students are not using these technologies properly. They is sometimes depend too much on computer systems and do not develop their own thinking skills. Teachers should guide students and explain the correct way to use artificial intelligence.
+
+In conclusion, artificial intelligence has many advantages in education. It can improve learning, save time and provide useful educational resources. However, students should use AI responsibly and continue to develop their creativity and critical thinking skills.`;
+
+}
+
+
+/* ==========================================================
+   CLEAR
+========================================================== */
+
+function clearEssay() {
+
+document.getElementById(
+"essay"
+).value = "";
+
+
+document.getElementById(
+"corrected"
+).innerHTML = `
+
+<div class="placeholder">
+Your corrected essay will appear here.
+</div>
+
+`;
+
+
+document.getElementById(
+"issueList"
+).innerHTML = `
+
+<p style="color:#64748b;">
+No analysis performed yet.
+</p>
+
+`;
+
+
+document.getElementById(
+"feedbackList"
+).innerHTML = `
+
+<p style="color:#64748b;">
+Analyze your essay to receive feedback.
+</p>
+
+`;
+
+
+[
+"words",
+"sentences",
+"paragraphs",
+"errors",
+"unique"
+].forEach(id => {
+
+document.getElementById(id)
+.textContent = "0";
+
+});
+
+
+document.getElementById(
+"reading"
+).textContent =
+"0";
+
+
+document.getElementById(
+"overallScore"
+).textContent =
+"0";
+
+
+document.getElementById(
+"overallProgress"
+).style.width =
+"0%";
+
+}
+
+
+/* ==========================================================
+   HTML ESCAPE
+========================================================== */
+
+function escapeHTML(text) {
+
+return text
+.replace(/&/g,"&amp;")
+.replace(/</g,"&lt;")
+.replace(/>/g,"&gt;")
+.replace(/"/g,"&quot;")
+.replace(/'/g,"&#039;");
+
+}
+
+
+/* ==========================================================
+   KEYBOARD SHORTCUT
+========================================================== */
+
+document.addEventListener(
+"keydown",
+function(event) {
+
+if(
+event.ctrlKey &&
+event.key === "Enter"
+) {
+
+analyzeEssay();
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
